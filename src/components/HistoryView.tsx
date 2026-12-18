@@ -7,9 +7,15 @@ import {
   Trash2,
   Download,
   TrendingUp,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
-import { SessionRecord } from '../types';
-import { formatDurationMs, formatSessionDate } from '../utils/format';
+import { PACE_CONFIG, RoundRecord, SessionRecord } from '../types';
+import {
+  formatDurationMs,
+  formatDurationShort,
+  formatSessionDate,
+} from '../utils/format';
 
 interface HistoryViewProps {
   sessions: SessionRecord[];
@@ -24,6 +30,25 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 }) => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [selectedChartIdx, setSelectedChartIdx] = useState<number | null>(null);
+  const [expandedSessionIds, setExpandedSessionIds] = useState<
+    Record<string, boolean>
+  >({});
+
+  const toggleExpanded = (id: string) => {
+    setExpandedSessionIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const formatBreathingStage = (
+    round: RoundRecord,
+    session: SessionRecord
+  ): string => {
+    if (typeof round.breathingMs === 'number') {
+      return formatDurationMs(round.breathingMs);
+    }
+    const paceSpec = PACE_CONFIG[session.pace] ?? PACE_CONFIG.medium;
+    const estMs = round.breathsCompleted * paceSpec.totalMs;
+    return `~${formatDurationMs(estMs)}`;
+  };
 
   const stats = useMemo(() => {
     if (sessions.length === 0) {
@@ -367,7 +392,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="history-rounds-grid">
+                  <div
+                    className="history-rounds-grid history-rounds-clickable"
+                    onClick={() => toggleExpanded(s.id)}
+                  >
                     {s.rounds.map((r) => {
                       const pct = Math.max(
                         18,
@@ -389,6 +417,66 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       );
                     })}
                   </div>
+
+                  <button
+                    type="button"
+                    className="stage-details-toggle"
+                    onClick={() => toggleExpanded(s.id)}
+                    aria-expanded={Boolean(expandedSessionIds[s.id])}
+                  >
+                    <span>
+                      {expandedSessionIds[s.id]
+                        ? 'Hide stage timings'
+                        : 'All 3 stage timings'}
+                    </span>
+                    {expandedSessionIds[s.id] ? (
+                      <ChevronUp size={15} />
+                    ) : (
+                      <ChevronDown size={15} />
+                    )}
+                  </button>
+
+                  {expandedSessionIds[s.id] && (
+                    <div className="stage-breakdown">
+                      <div className="stage-table-head">
+                        <span>Rnd</span>
+                        <span className="stage-col-head">
+                          <i className="key-dot cyan" /> Breathe
+                        </span>
+                        <span className="stage-col-head">
+                          <i className="key-dot amber" /> Breath Hold
+                        </span>
+                        <span className="stage-col-head">
+                          <i className="key-dot emerald" /> Deep Hold
+                        </span>
+                      </div>
+                      {s.rounds.map((r) => (
+                        <div key={r.roundNumber} className="stage-table-row">
+                          <span className="stage-rnd">R{r.roundNumber}</span>
+                          <span className="stage-val">
+                            {formatBreathingStage(r, s)}
+                            <small className="stage-sub-count">
+                              {r.breathsCompleted}×
+                            </small>
+                          </span>
+                          <span className="stage-val stage-val-main">
+                            {formatDurationMs(r.retentionMs)}
+                          </span>
+                          <span className="stage-val">
+                            {formatDurationMs(r.recoveryMs)}
+                          </span>
+                        </div>
+                      ))}
+                      {s.totalDurationMs > 0 && (
+                        <div className="stage-breakdown-foot">
+                          <span>Avg hold {formatDurationMs(s.avgRetentionMs)}</span>
+                          <span>
+                            Total session {formatDurationShort(s.totalDurationMs)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {s.note && <div className="history-note">“{s.note}”</div>}
                 </article>

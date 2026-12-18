@@ -1277,7 +1277,23 @@ button:active {
 .round-bars {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+}
+
+.round-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.round-bar-stages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 42px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .round-bar-row {
@@ -1406,6 +1422,10 @@ button:active {
 
 .key-dot.cyan {
   background: var(--cyan-bright);
+}
+
+.key-dot.emerald {
+  background: var(--emerald-bright);
 }
 
 .retention-chart {
@@ -1560,6 +1580,101 @@ button:active {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--cyan), var(--amber));
+}
+
+.history-rounds-clickable {
+  cursor: pointer;
+}
+
+.stage-details-toggle {
+  margin-top: 10px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(22, 32, 54, 0.55);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.stage-breakdown {
+  margin-top: 10px;
+  padding: 10px 10px 8px;
+  border-radius: 14px;
+  background: rgba(7, 11, 20, 0.58);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-table-head,
+.stage-table-row {
+  display: grid;
+  grid-template-columns: 36px 1.15fr 1fr 0.9fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-table-head {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stage-col-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage-table-row {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 0;
+}
+
+.stage-rnd {
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.stage-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.stage-val-main {
+  color: var(--amber-bright);
+  font-weight: 800;
+}
+
+.stage-sub-count {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stage-breakdown-foot {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .history-note {

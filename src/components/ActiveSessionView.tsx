@@ -68,6 +68,8 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
   const [breathCount, setBreathCount] = useState(1);
   const [breathStep, setBreathStep] = useState<BreathStep>('inhale');
   const breathCountRef = useRef(1);
+  const breathingStartRef = useRef<number>(performance.now());
+  const breathingAccumRef = useRef<number>(0);
 
   // Retention stopwatch state (high-accuracy timestamp math)
   const retentionStartRef = useRef<number>(0);
@@ -107,6 +109,13 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
 
   // Transition to Breath Hold (Retention)
   const enterRetention = useCallback(() => {
+    // Freeze Stage 1 (Power Breathing) duration
+    const finalBreathing = paused
+      ? breathingAccumRef.current
+      : breathingAccumRef.current +
+        (performance.now() - breathingStartRef.current);
+    breathingAccumRef.current = finalBreathing;
+
     retentionAccumRef.current = 0;
     retentionStartRef.current = performance.now();
     lastMilestoneRef.current = 0;
@@ -117,7 +126,7 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
     speakCue('Let the air out, and hold.');
     audioEngine.vibrate([60, 40, 60]);
     onPhaseChange('retention');
-  }, [onPhaseChange, playCue, speakCue]);
+  }, [onPhaseChange, paused, playCue, speakCue]);
 
   // Transition to Deep Breath Hold (Recovery 15s)
   const enterRecovery = useCallback(() => {
@@ -152,6 +161,7 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
     const record: RoundRecord = {
       roundNumber,
       breathsCompleted: breathCountRef.current,
+      breathingMs: Math.max(0, Math.round(breathingAccumRef.current)),
       retentionMs: Math.max(0, Math.round(retentionAccumRef.current)),
       recoveryMs: Math.max(0, Math.round(finalRecovery)),
     };
@@ -171,6 +181,8 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
     const nextRoundNum = completedRounds.length + 1;
     setRoundNumber(nextRoundNum);
     breathCountRef.current = 1;
+    breathingAccumRef.current = 0;
+    breathingStartRef.current = performance.now();
     setBreathCount(1);
     setBreathStep('inhale');
     setRetentionMs(0);
@@ -219,7 +231,10 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
   // Toggle Pause/Resume safely preserving timers
   const togglePause = () => {
     if (!paused) {
-      if (phase === 'retention') {
+      if (phase === 'breathing') {
+        breathingAccumRef.current +=
+          performance.now() - breathingStartRef.current;
+      } else if (phase === 'retention') {
         retentionAccumRef.current +=
           performance.now() - retentionStartRef.current;
         setRetentionMs(retentionAccumRef.current);
@@ -230,7 +245,9 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
       }
       setPaused(true);
     } else {
-      if (phase === 'retention') {
+      if (phase === 'breathing') {
+        breathingStartRef.current = performance.now();
+      } else if (phase === 'retention') {
         retentionStartRef.current = performance.now();
       } else if (phase === 'recovery') {
         recoveryStartRef.current = performance.now();
@@ -487,17 +504,30 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
                   Math.round((r.retentionMs / maxRoundMs) * 100)
                 );
                 return (
-                  <div key={r.roundNumber} className="round-bar-row">
-                    <span className="round-bar-label">R{r.roundNumber}</span>
-                    <div className="round-bar-track">
-                      <div
-                        className="round-bar-fill"
-                        style={{ width: `${pct}%` }}
-                      />
+                  <div key={r.roundNumber} className="round-bar-group">
+                    <div className="round-bar-row">
+                      <span className="round-bar-label">R{r.roundNumber}</span>
+                      <div className="round-bar-track">
+                        <div
+                          className="round-bar-fill"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="round-bar-val">
+                        {formatDurationMs(r.retentionMs)}
+                      </span>
                     </div>
-                    <span className="round-bar-val">
-                      {formatDurationMs(r.retentionMs)}
-                    </span>
+                    <div className="round-bar-stages">
+                      <span>
+                        Breathe{' '}
+                        {r.breathingMs !== undefined
+                          ? formatDurationMs(r.breathingMs)
+                          : '—'}{' '}
+                        ({r.breathsCompleted}×)
+                      </span>
+                      <span>·</span>
+                      <span>Deep hold {formatDurationMs(r.recoveryMs)}</span>
+                    </div>
                   </div>
                 );
               })}

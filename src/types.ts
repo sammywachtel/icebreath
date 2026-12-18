@@ -59,6 +59,7 @@ export const DEFAULT_CONFIG: SessionConfig = {
 export interface RoundRecord {
   roundNumber: number;
   breathsCompleted: number;
+  breathingMs?: number;
   retentionMs: number;
   recoveryMs: number;
 }
