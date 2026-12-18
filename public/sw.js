@@ -1,4 +1,4 @@
-const CACHE_NAME = 'icebreath-v2';
+const CACHE_NAME = 'icebreath-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

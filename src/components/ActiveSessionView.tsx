@@ -429,6 +429,28 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
             )}
           </div>
 
+          <div className="session-top-actions dual-stack summary-top-actions">
+            <button
+              type="button"
+              className="mega-btn mega-cyan"
+              onClick={() => onPhaseChange('setup')}
+            >
+              <RotateCcw size={24} />
+              <div className="mega-btn-text">
+                <span className="mega-btn-title">DONE / NEW SESSION</span>
+                <span className="mega-btn-sub">Return to setup screen</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              className="secondary-wide-btn"
+              onClick={onViewHistory}
+            >
+              <BarChart3 size={20} />
+              <span>View Progress &amp; History</span>
+            </button>
+          </div>
+
           <div className="summary-stats-grid">
             <div className="stat-box">
               <span className="stat-label">Best Hold</span>
@@ -512,28 +534,6 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
               onChange={(e) => handleNoteChange(e.target.value)}
             />
           </div>
-        </div>
-
-        <div className="session-bottom-actions dual-stack">
-          <button
-            type="button"
-            className="mega-btn mega-cyan"
-            onClick={() => onPhaseChange('setup')}
-          >
-            <RotateCcw size={24} />
-            <div className="mega-btn-text">
-              <span className="mega-btn-title">DONE / NEW SESSION</span>
-              <span className="mega-btn-sub">Return to setup screen</span>
-            </div>
-          </button>
-          <button
-            type="button"
-            className="secondary-wide-btn"
-            onClick={onViewHistory}
-          >
-            <BarChart3 size={20} />
-            <span>View Progress &amp; History</span>
-          </button>
         </div>
       </div>
     );
@@ -658,6 +658,102 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
           </button>
         </div>
       </header>
+
+      {/* MASSIVE, COLOR-CODED ACTION ZONE — CONSISTENTLY AT THE TOP */}
+      <section className="session-top-actions" aria-label="Session controls">
+        {phase === 'breathing' && (
+          <button
+            type="button"
+            className={`mega-btn mega-amber ${
+              !config.autoSwitchToHold && breathCount >= config.breathsPerRound
+                ? 'mega-pulse-amber'
+                : ''
+            }`}
+            onClick={enterRetention}
+          >
+            <Timer size={30} />
+            <div className="mega-btn-text">
+              <span className="mega-btn-title">SWITCH TO BREATH HOLD</span>
+              <span className="mega-btn-sub">
+                {config.autoSwitchToHold
+                  ? `Tap early, or auto-holds after breath ${config.breathsPerRound}`
+                  : breathCount >= config.breathsPerRound
+                  ? `${breathCount} breaths done — tap when ready to hold`
+                  : `Manual mode — tap whenever you are ready to hold`}
+              </span>
+            </div>
+          </button>
+        )}
+
+        {phase === 'retention' && (
+          <button
+            type="button"
+            className="mega-btn mega-emerald"
+            onClick={enterRecovery}
+          >
+            <ArrowUpCircle size={30} />
+            <div className="mega-btn-text">
+              <span className="mega-btn-title">DEEP BREATH HOLD</span>
+              <span className="mega-btn-sub">
+                Tap when ready · Inhale fully &amp; hold {config.recoverySeconds}s
+              </span>
+            </div>
+          </button>
+        )}
+
+        {phase === 'recovery' && (
+          <button
+            type="button"
+            className={`mega-btn mega-violet ${
+              recoveryFinished ? 'mega-pulse' : ''
+            }`}
+            onClick={finishRound}
+          >
+            <CheckCircle2 size={30} />
+            <div className="mega-btn-text">
+              <span className="mega-btn-title">
+                {recoveryFinished ? 'RELEASE · END ROUND' : 'END ROUND'}
+              </span>
+              <span className="mega-btn-sub">
+                {recoveryFinished
+                  ? `${config.recoverySeconds}s complete — tap to log round`
+                  : 'Tap anytime to exhale & finish round'}
+              </span>
+            </div>
+          </button>
+        )}
+
+        {phase === 'between_rounds' && (
+          <div className="dual-stack">
+            <button
+              type="button"
+              className="mega-btn mega-cyan"
+              onClick={startNextRound}
+            >
+              <Play size={30} fill="currentColor" />
+              <div className="mega-btn-text">
+                <span className="mega-btn-title">
+                  START ROUND {completedRounds.length + 1}
+                </span>
+                <span className="mega-btn-sub">
+                  {config.breathsPerRound} breaths · {paceSpec.label} pace
+                </span>
+              </div>
+            </button>
+            <button
+              type="button"
+              className="secondary-wide-btn"
+              onClick={finishAndSaveSession}
+            >
+              <CheckCircle2 size={20} />
+              <span>
+                Finish &amp; Save ({completedRounds.length}{' '}
+                {completedRounds.length === 1 ? 'round' : 'rounds'})
+              </span>
+            </button>
+          </div>
+        )}
+      </section>
 
       {/* Center Stage */}
       <main className="session-stage">
@@ -790,7 +886,7 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
 
             <p className="phase-guidance">
               {recoveryFinished
-                ? 'Release the breath smoothly and tap End Round below.'
+                ? 'Release the breath smoothly and tap End Round above.'
                 : 'Full deep breath in — hold gently on full lungs.'}
             </p>
           </div>
@@ -843,102 +939,6 @@ export const ActiveSessionView: React.FC<ActiveSessionViewProps> = ({
           </div>
         )}
       </main>
-
-      {/* MASSIVE, COLOR-CODED, IMPOSSIBLE-TO-MISS ACTION ZONE */}
-      <footer className="session-bottom-actions">
-        {phase === 'breathing' && (
-          <button
-            type="button"
-            className={`mega-btn mega-amber ${
-              !config.autoSwitchToHold && breathCount >= config.breathsPerRound
-                ? 'mega-pulse-amber'
-                : ''
-            }`}
-            onClick={enterRetention}
-          >
-            <Timer size={30} />
-            <div className="mega-btn-text">
-              <span className="mega-btn-title">SWITCH TO BREATH HOLD</span>
-              <span className="mega-btn-sub">
-                {config.autoSwitchToHold
-                  ? `Tap early, or auto-holds after breath ${config.breathsPerRound}`
-                  : breathCount >= config.breathsPerRound
-                  ? `${breathCount} breaths done — tap when ready to hold`
-                  : `Manual mode — tap whenever you are ready to hold`}
-              </span>
-            </div>
-          </button>
-        )}
-
-        {phase === 'retention' && (
-          <button
-            type="button"
-            className="mega-btn mega-emerald"
-            onClick={enterRecovery}
-          >
-            <ArrowUpCircle size={30} />
-            <div className="mega-btn-text">
-              <span className="mega-btn-title">DEEP BREATH HOLD</span>
-              <span className="mega-btn-sub">
-                Tap when ready · Inhale fully &amp; hold {config.recoverySeconds}s
-              </span>
-            </div>
-          </button>
-        )}
-
-        {phase === 'recovery' && (
-          <button
-            type="button"
-            className={`mega-btn mega-violet ${
-              recoveryFinished ? 'mega-pulse' : ''
-            }`}
-            onClick={finishRound}
-          >
-            <CheckCircle2 size={30} />
-            <div className="mega-btn-text">
-              <span className="mega-btn-title">
-                {recoveryFinished ? 'RELEASE · END ROUND' : 'END ROUND'}
-              </span>
-              <span className="mega-btn-sub">
-                {recoveryFinished
-                  ? '15s complete — tap to log round'
-                  : 'Tap anytime to exhale & finish round'}
-              </span>
-            </div>
-          </button>
-        )}
-
-        {phase === 'between_rounds' && (
-          <div className="dual-stack">
-            <button
-              type="button"
-              className="mega-btn mega-cyan"
-              onClick={startNextRound}
-            >
-              <Play size={30} fill="currentColor" />
-              <div className="mega-btn-text">
-                <span className="mega-btn-title">
-                  START ROUND {completedRounds.length + 1}
-                </span>
-                <span className="mega-btn-sub">
-                  {config.breathsPerRound} breaths · {paceSpec.label} pace
-                </span>
-              </div>
-            </button>
-            <button
-              type="button"
-              className="secondary-wide-btn"
-              onClick={finishAndSaveSession}
-            >
-              <CheckCircle2 size={20} />
-              <span>
-                Finish &amp; Save ({completedRounds.length}{' '}
-                {completedRounds.length === 1 ? 'round' : 'rounds'})
-              </span>
-            </button>
-          </div>
-        )}
-      </footer>
     </div>
   );
 };

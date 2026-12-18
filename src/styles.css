@@ -635,16 +635,18 @@ button:active {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 12px;
   padding: calc(14px + env(safe-area-inset-top)) 16px
     calc(18px + env(safe-area-inset-bottom));
   transition: background 0.45s ease;
-  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .theme-cyan {
   background: radial-gradient(
-      circle at 50% 28%,
+      circle at 50% 60%,
       rgba(14, 165, 233, 0.24) 0%,
       rgba(7, 11, 20, 0) 64%
     ),
@@ -653,7 +655,7 @@ button:active {
 
 .theme-amber {
   background: radial-gradient(
-      circle at 50% 30%,
+      circle at 50% 60%,
       rgba(245, 158, 11, 0.24) 0%,
       rgba(7, 11, 20, 0) 64%
     ),
@@ -662,7 +664,7 @@ button:active {
 
 .theme-emerald {
   background: radial-gradient(
-      circle at 50% 30%,
+      circle at 50% 60%,
       rgba(16, 185, 129, 0.24) 0%,
       rgba(7, 11, 20, 0) 64%
     ),
@@ -671,7 +673,7 @@ button:active {
 
 .theme-slate {
   background: radial-gradient(
-      circle at 50% 24%,
+      circle at 50% 56%,
       rgba(139, 92, 246, 0.2) 0%,
       rgba(7, 11, 20, 0) 60%
     ),
@@ -680,6 +682,7 @@ button:active {
 
 /* Session Topbar */
 .session-topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1161,9 +1164,14 @@ button:active {
   font-weight: 800;
 }
 
-.session-bottom-actions {
+.session-top-actions {
   width: 100%;
-  padding-top: 10px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.summary-top-actions {
+  margin-bottom: 16px;
 }
 
 /* Summary Screen */
